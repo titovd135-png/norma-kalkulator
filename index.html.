@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b2a">
+<title>Калькулятор робочої норми</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6f4;--card:#fff;--text:#14231b;--muted:#607067;--accent:#176b45}
+@media(prefers-color-scheme:dark){:root{--bg:#101713;--card:#1b251f;--text:#edf5ef;--muted:#a9b8ad;--accent:#6ed39b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px}
+main{max-width:520px;margin:0 auto}.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 8px 28px #0001}
+h1{font-size:1.45rem;margin:0 0 8px}.intro{color:var(--muted);margin:0 0 22px}
+label{display:block;font-weight:650;margin:15px 0 7px}input{width:100%;font:inherit;padding:13px;border:1px solid #87978c66;border-radius:12px;background:var(--bg);color:var(--text)}
+.result{margin-top:22px;padding:18px;border-radius:16px;background:color-mix(in srgb,var(--accent) 12%,var(--card));text-align:center}
+.result small{display:block;color:var(--muted)}.value{font-size:2.1rem;font-weight:800;color:var(--accent);margin:5px 0}
+.note{font-size:.92rem;color:var(--muted);margin-top:15px;line-height:1.45}
+button{margin-top:14px;width:100%;padding:13px;border:0;border-radius:12px;background:var(--accent);color:white;font-weight:700;font-size:1rem}
+</style>
+</head>
+<body><main><section class="card">
+<h1>📦 Калькулятор робочої норми</h1>
+<p class="intro">Розрахуй, скільки посилок/год потрібно робити до кінця зміни, щоб вийти на задану середню.</p>
+<label for="target">Цільова середня норма (посилок/год)</label><input id="target" type="number" min="0" step="1" value="120">
+<label for="total">Загальна тривалість зміни (год)</label><input id="total" type="number" min="0.1" step="0.1" value="10">
+<label for="done">Вже відпрацьовано (год)</label><input id="done" type="number" min="0" step="0.1" value="5">
+<label for="rate">Фактична середня за відпрацьований час (посилок/год)</label><input id="rate" type="number" min="0" step="0.1" value="131">
+<div class="result" aria-live="polite"><small>Потрібно на решту зміни</small><div class="value" id="answer">109</div><small>посилок на годину</small><div id="remaining"></div></div>
+<button onclick="resetValues()">Скинути до прикладу (120 / 10 / 5 / 131)</button>
+<p class="note">Формула: (цільова середня × всі години − фактична середня × відпрацьовані години) ÷ години, що залишилися.</p>
+</section></main>
+<script>
+const ids=['target','total','done','rate'];
+function calc(){
+ const [target,total,done,rate]=ids.map(id=>Number(document.getElementById(id).value));
+ const left=total-done, out=document.getElementById('answer'), rem=document.getElementById('remaining');
+ if(ids.some(id=>document.getElementById(id).value==='')||![target,total,done,rate].every(Number.isFinite)||target<0||total<=0||done<0||done>=total||rate<0){
+  out.textContent='—';rem.textContent='Перевір введені дані: відпрацьовані години мають бути меншими за загальні.';return;
+ }
+ const need=(target*total-rate*done)/left;
+ out.textContent=need.toLocaleString('uk-UA',{maximumFractionDigits:2});
+ rem.textContent='Залишилося '+left.toLocaleString('uk-UA')+' год.';
+}
+ids.forEach(id=>document.getElementById(id).addEventListener('input',calc));
+function resetValues(){['120','10','5','131'].forEach((v,i)=>document.getElementById(ids[i]).value=v);calc()}
+calc();
+</script></body></html>
